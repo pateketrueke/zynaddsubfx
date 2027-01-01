@@ -87,7 +87,7 @@ _zynaddsubfx()
     pars+=(--load --load-instrument --midi-learn)
     pars+=(--sample-rate --buffer-size --oscil-size)
     pars+=(--named --auto-save)
-    pars+=(--preferred-port --output --input)
+    pars+=(--preferred-port --output --input --pa-device)
     pars+=(--exec-after-init --dump-oscdoc --dump-json-schema)
 
     shortargs=(-h -v -l -L -M -r -b -o -S -U -N -a -A -p -P -O -I -e -d -D)
@@ -143,7 +143,7 @@ _zynaddsubfx()
             params="30 60 120 180 300 450 600 900 1200 1800 2400 3600 "
             params+="5400 7200 10800 14400 21600 43200 86400"
             ;;
-        --preferred-port|-P)
+        --preferred-port|-P|--pa-device)
             params=
             ;;
         --input|--output|-I|-O)

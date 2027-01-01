@@ -69,7 +69,7 @@ EngineMgr::EngineMgr(const SYNTH_T *synth, const oss_devs_t& oss_devs)
     engines.push_back(new JackMultiEngine(*synth));
 #endif
 #if PORTAUDIO
-    engines.push_back(new PaEngine(*synth));
+    engines.push_back(new PaEngine(*synth, Nio::defaultPaDevice));
 #endif
 #if SNDIO
     engines.push_back(new SndioEngine(*synth));

@@ -57,6 +57,12 @@ namespace Nio
     void waveStop(void);
     void waveEnd(void);
 
+    //PortAudio output device by its exact name, "" for the default device.
+    //Setting returns false if the device could not be opened, or if there is
+    //no PortAudio support.
+    bool setPaDevice(const std::string &name);
+    std::string getPaDevice(void);
+
     void setAudioCompressor(bool isEnabled);
     bool getAudioCompressor(void);
 
@@ -64,6 +70,7 @@ namespace Nio
     extern bool pidInClientName;
     extern std::string defaultSource;
     extern std::string defaultSink;
+    extern std::string defaultPaDevice;
 };
 
 }

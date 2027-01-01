@@ -487,6 +487,12 @@ namespace Nio
                     d.reply(d.loc, "s", Nio::getSink().c_str());
                 else
                     Nio::setSink(rtosc_argument(msg,0).s);}},
+        //PortAudio output device, "" for the default one. Always replies with
+        //the device in use, and whether the request succeeded
+        {"pa-device::s", 0, 0, [](const char *msg, rtosc::RtData &d) {
+                const bool ok = rtosc_narguments(msg) == 0
+                    || Nio::setPaDevice(rtosc_argument(msg,0).s);
+                d.reply(d.loc, ok ? "sT" : "sF", Nio::getPaDevice().c_str());}},
         {"audio-compressor::T:F", 0, 0, [](const char *msg, rtosc::RtData &d) {
                 if(rtosc_narguments(msg) == 0)
                     d.reply(d.loc, Nio::getAudioCompressor() ? "T" : "F");

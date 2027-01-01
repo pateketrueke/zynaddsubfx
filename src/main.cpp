@@ -329,6 +329,9 @@ int main(int argc, char *argv[])
             "list-outputs", no_argument, &getopt_flag, 'o'
         },
         {
+            "pa-device", required_argument, &getopt_flag, 'p'
+        },
+        {
             0, 0, 0, 0
         }
     };
@@ -490,6 +493,9 @@ int main(int argc, char *argv[])
                     case 'o':
                         exit_with = exit_with_t::list_outputs;
                         break;
+                    case 'p':
+                        GETOP(Nio::defaultPaDevice);
+                        break;
                 }
                 break;
             case '?':
@@ -529,6 +535,7 @@ int main(int argc, char *argv[])
                  << "  -P , --preferred-port\t\t\t Preferred OSC Port\n"
                  << "  -O , --output\t\t\t\t Set Output Engine\n"
                  << "  -I , --input\t\t\t\t Set Input Engine\n"
+                 << "  --pa-device=NAME\t\t\t Set PortAudio output device\n"
                  << "  -e , --exec-after-init\t\t Run post-initialization script\n"
                  << "  -d , --dump-oscdoc=FILE\t\t Dump oscdoc xml to file\n"
                  << "  -D , --dump-json-schema=FILE\t\t Dump osc schema (.json) to file\n"

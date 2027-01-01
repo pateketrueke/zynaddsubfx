@@ -65,6 +65,11 @@ OPTIONS
     Set Output Engine
 *-I, --input*=engine::
     Set Input Engine
+*--pa-device*=NAME::
+    Set the output device of the PortAudio engine (`-O pa`) by its exact name.
+    Without this option, or if NAME is empty, the default device is used. An
+    unknown name prints the available ones. The device can be changed while
+    running by sending its name to the OSC address `/io/pa-device`.
 *-e, --exec-after-init*=command::
     Run post-initialization script. This script will be run after midi and audio
     drivers have been initialized.

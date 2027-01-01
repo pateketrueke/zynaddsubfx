@@ -17,8 +17,8 @@ using namespace std;
 
 namespace zyn {
 
-PaEngine::PaEngine(const SYNTH_T &synth)
-    :AudioOut(synth), stream(NULL)
+PaEngine::PaEngine(const SYNTH_T &synth, const string &device_)
+    :AudioOut(synth), stream(NULL), device(device_)
 {
     name = "PA";
 }
@@ -29,16 +29,44 @@ PaEngine::~PaEngine()
     Stop();
 }
 
+PaDeviceIndex PaEngine::findDevice() const
+{
+    if(device.empty()) {
+        const PaDeviceIndex index = Pa_GetDefaultOutputDevice();
+        if(index == paNoDevice)
+            cerr << "Error: No default output device." << endl;
+        return index;
+    }
+
+    const PaDeviceIndex count = Pa_GetDeviceCount();
+    for(PaDeviceIndex i = 0; i < count; ++i) {
+        const PaDeviceInfo *info = Pa_GetDeviceInfo(i);
+        if(info->maxOutputChannels >= 2 && device == info->name)
+            return i;
+    }
+
+    cerr << "Error: No output device \"" << device << "\". Available:" << endl;
+    for(PaDeviceIndex i = 0; i < count; ++i) {
+        const PaDeviceInfo *info = Pa_GetDeviceInfo(i);
+        if(info->maxOutputChannels >= 2)
+            cerr << "  " << info->name << endl;
+    }
+    return paNoDevice;
+}
+
 bool PaEngine::Start()
 {
     if(getAudioEn())
         return true;
-    Pa_Initialize();
+    PaError error = Pa_Initialize();
+    if(error != paNoError) {
+        cerr << "Error: PortAudio: " << Pa_GetErrorText(error) << endl;
+        return false;
+    }
 
     PaStreamParameters outputParameters;
-    outputParameters.device = Pa_GetDefaultOutputDevice();
+    outputParameters.device = findDevice();
     if(outputParameters.device == paNoDevice) {
-        cerr << "Error: No default output device." << endl;
         Pa_Terminate();
         return false;
     }
@@ -49,16 +77,45 @@ bool PaEngine::Start()
     outputParameters.hostApiSpecificStreamInfo = NULL;
 
 
-    Pa_OpenStream(&stream,
-                  NULL,
-                  &outputParameters,
-                  synth.samplerate,
-                  synth.buffersize,
-                  0,
-                  PAprocess,
-                  (void *) this);
-    Pa_StartStream(stream);
+    error = Pa_OpenStream(&stream,
+                          NULL,
+                          &outputParameters,
+                          synth.samplerate,
+                          synth.buffersize,
+                          0,
+                          PAprocess,
+                          (void *) this);
+    if(error == paNoError) {
+        error = Pa_StartStream(stream);
+        if(error != paNoError)
+            Pa_CloseStream(stream);
+    }
+    if(error != paNoError) {
+        cerr << "Error: PortAudio: " << Pa_GetErrorText(error) << endl;
+        stream = NULL;
+        Pa_Terminate();
+        return false;
+    }
     return true;
+}
+
+bool PaEngine::setDevice(const string &wanted)
+{
+    if(wanted == device)
+        return true;
+
+    const string previous = device;
+    device = wanted;
+    if(!getAudioEn())
+        return true;
+
+    Stop();
+    if(Start())
+        return true;
+
+    device = previous;
+    Start();
+    return false;
 }
 
 void PaEngine::setAudioEn(bool nval)

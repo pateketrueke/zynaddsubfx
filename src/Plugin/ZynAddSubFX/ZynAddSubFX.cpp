@@ -642,6 +642,8 @@ namespace Nio {
    void waveNew(WavFile*){}
    void waveStart(){}
    void waveStop(){}
+   bool setPaDevice(const std::string &){return false;}
+   std::string getPaDevice(void){return "";}
    void setAudioCompressor(bool){}
    bool getAudioCompressor(void){return false;}
 }

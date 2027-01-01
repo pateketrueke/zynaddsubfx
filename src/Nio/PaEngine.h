@@ -13,6 +13,7 @@
 #ifndef PA_ENGINE_H
 #define PA_ENGINE_H
 
+#include <string>
 #include <portaudio.h>
 
 #include "../globals.h"
@@ -23,7 +24,8 @@ namespace zyn {
 class PaEngine:public AudioOut
 {
     public:
-        PaEngine(const SYNTH_T &synth);
+        /**@param device_ see setDevice()*/
+        PaEngine(const SYNTH_T &synth, const std::string &device_);
         ~PaEngine();
 
         bool Start();
@@ -31,6 +33,14 @@ class PaEngine:public AudioOut
 
         void setAudioEn(bool nval);
         bool getAudioEn() const;
+
+        const std::string &getDevice() const { return device; }
+        /**Choose the output device. If audio is running, it moves there.
+         * Not realtime safe.
+         * @param wanted exact PortAudio name, or "" for the default device
+         * @return false if the device could not be opened. The previous device
+         *         is used again in this case.*/
+        bool setDevice(const std::string &wanted);
 
     protected:
         static int PAprocess(const void *inputBuffer,
@@ -41,7 +51,12 @@ class PaEngine:public AudioOut
                              void *userData);
         int process(float *out, unsigned long framesPerBuffer);
     private:
+        /**Index of the chosen device, or paNoDevice*/
+        PaDeviceIndex findDevice() const;
+
         PaStream *stream;
+        /**Exact PortAudio name, empty for the default device*/
+        std::string device;
 };
 
 void PAfinish();

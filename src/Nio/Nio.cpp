@@ -16,6 +16,9 @@
 #include "MidiIn.h"
 #include "AudioOut.h"
 #include "WavEngine.h"
+#if PORTAUDIO
+#include "PaEngine.h"
+#endif
 #include "../Misc/Config.h"
 #include <cstring>
 #include <iostream>
@@ -44,6 +47,7 @@ bool   Nio::autoConnect     = false;
 bool   Nio::pidInClientName = false;
 string Nio::defaultSource   = IN_DEFAULT;
 string Nio::defaultSink     = OUT_DEFAULT;
+string Nio::defaultPaDevice;
 
 void Nio::init(const SYNTH_T &synth, const oss_devs_t& oss_devs,
                class Master *master)
@@ -186,6 +190,30 @@ void Nio::waveEnd(void)
 {
     out->wave->destroyFile();
 }
+
+#if PORTAUDIO
+bool Nio::setPaDevice(const string &name)
+{
+    PaEngine *pa = dynamic_cast<PaEngine *>(eng->getEng("PA"));
+    return pa && pa->setDevice(name);
+}
+
+string Nio::getPaDevice(void)
+{
+    const PaEngine *pa = dynamic_cast<PaEngine *>(eng->getEng("PA"));
+    return pa ? pa->getDevice() : "";
+}
+#else
+bool Nio::setPaDevice(const string &)
+{
+    return false;
+}
+
+string Nio::getPaDevice(void)
+{
+    return "";
+}
+#endif
 
 void Nio::setAudioCompressor(bool isEnabled)
 {
